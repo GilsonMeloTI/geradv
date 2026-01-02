@@ -1,0 +1,293 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dígito Verificador AIH / APAC / CMD</title>
+
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0}
+header{background:#8b0000;color:#fff;padding:18px;text-align:center}
+.container{max-width:900px;margin:25px auto;background:#fff;padding:25px;border-radius:20px}
+
+.tabs{display:flex;gap:10px;margin-bottom:10px}
+.tabs button{flex:1;padding:8px;border-radius:12px;border:1px solid #ccc;background:#e0e0e0;font-weight:bold;cursor:pointer}
+.tabs button.active{background:#8b0000;color:#fff;border-color:#8b0000}
+
+input{
+width:100%;
+height:42px;
+padding:0 12px;
+margin:0px 6;
+border-radius:6px;
+border:1px solid #ccc;
+box-sizing:border-box
+}
+
+.row{display:flex;gap:12px;margin-top:12px}
+
+button.primary{background:#8b0000;color:#fff;border:none;padding:9px;border-radius:20px;cursor:pointer;width:100%}
+button.primary:disabled{background:#ccc}
+button.secondary{background:#fff;border:1px solid #ccc;padding:9px;border-radius:20px;cursor:pointer;width:100%}
+
+.export-group{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+gap:10px;
+margin-top:10px
+}
+
+.btn-export{background:#fff;border:1px solid #ccc;border-radius:20px;padding:9px;cursor:pointer;width:100%}
+.btn-export:hover{background:#8b0000;color:#fff;border-color:#8b0000}
+
+.hidden{display:none}
+
+footer{
+margin-top:10px;
+text-align:center;
+font-size:14px;
+color:#555;
+border-top:1px solid #ddd;
+padding-top:30px
+}
+
+.marquee{
+max-width:2000px;
+margin:12px auto 0;
+overflow:hidden;
+background:#8b0000;
+color:#fff;
+font-size:14px;
+padding:10px;
+border-radius:6px
+}
+.marquee span{display:inline-block;white-space:nowrap;padding-left:100%;animation:scroll 15s linear infinite}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
+.result-area{
+max-width:900px;
+margin:20px auto;
+background:#fff;
+padding:20px;
+border-radius:12px;
+font-family:monospace
+}
+table{width:100%;border-collapse:collapse}
+td{border-bottom:1px dashed #ccc;padding:6px}
+
+/* ===== Radios centralizados, menores e vermelho escuro ===== */
+.tipo-dv-container{
+display:flex;
+justify-content:center;
+align-items:center;
+gap:40px;
+margin:15px 0;
+font-weight:600;
+text-align:center
+}
+.tipo-dv-container label{
+display:flex;
+align-items:center;
+gap:6px;
+cursor:pointer;
+white-space:nowrap
+}
+.tipo-dv-container input[type="radio"]{
+accent-color:#8b0000;
+width:14px;
+height:14px;
+cursor:pointer
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>Secretaria de Estado de Saúde de Minas Gerais</h2>
+Dígito Verificador AIH / APAC / CMD
+</header>
+
+<div class="container">
+
+<div class="tabs">
+<button class="active" onclick="showSingle(this)">Calcular Número Único</button>
+<button onclick="showRange(this)">Calcular Sequência</button>
+</div>
+
+<!-- NÚMERO ÚNICO -->
+<div id="single">
+
+<div class="tipo-dv-container">
+<label>
+<input type="radio" name="tipoSingle" value="12" checked onclick="ajustarSingle()">
+AIH / APAC (12 dígitos)
+</label>
+<label>
+<input type="radio" name="tipoSingle" value="24" onclick="ajustarSingle()">
+AIH / CMD (24 dígitos)
+</label>
+</div>
+
+<input id="numSingle" placeholder="Número sem DV" oninput="validateSingle()">
+
+<div class="row">
+<button id="btnCalcSingle" class="primary" onclick="calcSingle()" disabled>Calcular</button>
+<button class="secondary" onclick="clearSingle()">Limpar</button>
+</div>
+
+<div class="export-group">
+<button class="btn-export" onclick="exportSingle('txt')">Exportar TXT</button>
+<button class="btn-export" onclick="exportSingle('csv')">Exportar CSV</button>
+<button class="btn-export" onclick="exportSingle('xls')">Exportar Excel</button>
+<button class="btn-export" onclick="exportSingle('pdf')">Exportar PDF</button>
+<button class="btn-export" onclick="exportSingle('html')">Exportar HTML</button>
+</div>
+</div>
+
+<!-- SEQUÊNCIA -->
+<div id="range" class="hidden">
+
+<div class="tipo-dv-container">
+<label>
+<input type="radio" name="tipoRange" value="12" checked onclick="ajustarRange()">
+AIH / APAC (12 dígitos)
+</label>
+<label>
+<input type="radio" name="tipoRange" value="24" onclick="ajustarRange()">
+AIH / CMD (24 dígitos)
+</label>
+</div>
+
+<div class="row">
+<input id="ini" placeholder="Número inicial" oninput="validateRange()">
+<input id="fim" placeholder="Número final" oninput="validateRange()">
+</div>
+
+<div class="row">
+<button id="btnGenRange" class="primary" onclick="genRange()" disabled>Gerar Sequência</button>
+<button class="secondary" onclick="clearRange()">Limpar</button>
+</div>
+
+<div class="export-group">
+<button class="btn-export" onclick="exportRange('txt')">Exportar TXT</button>
+<button class="btn-export" onclick="exportRange('csv')">Exportar CSV</button>
+<button class="btn-export" onclick="exportRange('xls')">Exportar Excel</button>
+<button class="btn-export" onclick="exportRange('pdf')">Exportar PDF</button>
+<button class="btn-export" onclick="exportRange('html')">Exportar HTML</button>
+</div>
+</div>
+
+<footer>
+<div>Secretaria de Estado de Saúde de Minas Gerais – Núcleo de Processamento e Programação – NPP</div>
+<div id="rodapeVersao"></div>
+</footer>
+
+</div>
+
+<div class="marquee">
+<span>Contato: (31) 3915-9991 | gilsons@saude.mg.gov.br</span>
+</div>
+
+<div class="result-area">
+<div id="resSingle"></div>
+<table><tbody id="tabRange"></tbody></table>
+</div>
+
+<script>
+let lastSingle="",rangeList=[],lenSingle=12,lenRange=12;
+
+function ajustarSingle(){
+lenSingle=+document.querySelector("input[name=tipoSingle]:checked").value;
+numSingle.value="";
+numSingle.maxLength=lenSingle;
+btnCalcSingle.disabled=true
+}
+function ajustarRange(){
+lenRange=+document.querySelector("input[name=tipoRange]:checked").value;
+ini.value=fim.value="";
+ini.maxLength=fim.maxLength=lenRange;
+btnGenRange.disabled=true
+}
+
+function validateSingle(){
+numSingle.value=numSingle.value.replace(/\D/g,'').slice(0,lenSingle);
+btnCalcSingle.disabled=numSingle.value.length!==lenSingle
+}
+function validateRange(){
+ini.value=ini.value.replace(/\D/g,'').slice(0,lenRange);
+fim.value=fim.value.replace(/\D/g,'').slice(0,lenRange);
+btnGenRange.disabled=ini.value.length!==lenRange||fim.value.length!==lenRange
+}
+
+function dv(n){let r=Number(BigInt(n)%11n);return r===10?'0':String(r)}
+
+function calcSingle(){
+lastSingle=numSingle.value+"-"+dv(numSingle.value);
+resSingle.textContent=lastSingle
+}
+function genRange(){
+tabRange.innerHTML="";
+rangeList=[];
+let a=BigInt(ini.value),b=BigInt(fim.value);
+for(let i=a;i<=b&&i-a<10000n;i++){
+let s=i.toString();
+rangeList.push(s+"-"+dv(s));
+tabRange.innerHTML+=`<tr><td>${s}</td><td>${dv(s)}</td></tr>`;
+}
+}
+
+function clearSingle(){
+numSingle.value="";
+resSingle.textContent="";
+btnCalcSingle.disabled=true
+}
+function clearRange(){
+ini.value=fim.value="";
+tabRange.innerHTML="";
+btnGenRange.disabled=true
+}
+
+function download(n,c,t){
+let b=new Blob([c],{type:t});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(b);
+a.download=n;
+a.click()
+}
+function exportSingle(t){if(!lastSingle)return;exportData([lastSingle],t,"numero_unico")}
+function exportRange(t){if(!rangeList.length)return;exportData(rangeList,t,"sequencia")}
+function exportData(a,t,p){
+if(t==="txt")download(p+".txt",a.join("\r\n"),"text/plain");
+if(t==="csv")download(p+".csv",a.join("\n"),"text/csv");
+if(t==="xls")download(p+".xls","<table>"+a.map(v=>"<tr><td>"+v+"</td></tr>").join("")+"</table>","application/vnd.ms-excel");
+if(t==="html")download(p+".html","<pre>"+a.join("\n")+"</pre>","text/html");
+if(t==="pdf"){let w=window.open("");w.document.write("<pre>"+a.join("\n")+"</pre>");w.print();}
+}
+
+function showSingle(b){
+single.classList.remove("hidden");
+range.classList.add("hidden");
+document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active")
+}
+function showRange(b){
+range.classList.remove("hidden");
+single.classList.add("hidden");
+document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active")
+}
+
+function atualizarRodape(){
+rodapeVersao.innerText="Versão 2.8 — "+new Date().toLocaleString("pt-BR")+" — Desenvolvedor: Gilson Melo";
+}
+setInterval(atualizarRodape,1000);
+atualizarRodape();
+
+ajustarSingle();
+ajustarRange();
+</script>
+
+</body>
+</html>
